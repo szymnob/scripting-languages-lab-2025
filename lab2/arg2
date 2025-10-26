@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+#Szymon Biel
+
+OPTSTRING=$(getopt -o abcdefghi:jklmno:pqrstuvwxyz -l help -- "$@")
+
+eval set -- "$OPTSTRING"
+
+print_no_args(){
+    echo "-i -o options require a filename"
+    exit 0
+}
+
+usage(){
+    echo "help"
+    exit 0
+}
+
+
+
+declare -A options
+
+for opt; do
+    case ${opt} in
+    --help)
+        usage
+        ;;
+    -q)
+        echo "Unsupported option: -q"
+        exit 0
+        ;;
+    -i)
+    # checks if argument does not start with -
+        if [[ "$2" == -* ]]; then
+            print_no_args
+        fi
+        options[i]="present and set to \"$2\""
+        shift 2
+        ;;
+    --)
+        shift
+        break
+        ;;
+    -o)
+        if [[ "$2" == -* ]]; then
+            print_no_args
+        fi
+        options[o]="present and set to \"$2\""
+        shift 2
+        ;;
+    -*)
+        options[${opt:1}]="present"
+        shift
+        ;;
+    esac
+done
+
+
+for key in $(printf "%s\n" "${!options[@]}" | sort); do
+    echo "-$key ${options[$key]}"
+done
+
+if [[ $# -gt 0 ]]; then
+    echo "Arguments are:"
+    i=1
+    for arg in "$@"; do
+        printf "\$%d=%s\n" "$i" "$arg"
+        ((i++))
+    done
+fi
